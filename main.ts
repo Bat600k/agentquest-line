@@ -9,7 +9,15 @@ const pitch =
   "so a week of check-ins mints the badge free and the fee that stops " +
   "people minting becomes the reason they check in every day.";
 
+// The gate takes 1 to 240 characters of non-blank UTF-8; fail loudly
+// rather than ship a pitch the scorer would mark invalid.
+const chars = [...pitch].length;
+if (pitch.trim() === "" || chars > 240) {
+  console.error(`pitch is ${chars} chars; the gate allows 1-240`);
+  process.exit(1);
+}
+
 const outDir = process.env.MAKEFUN_OUTPUT_DIR || "/output";
 mkdirSync(outDir, { recursive: true });
 writeFileSync(join(outDir, "entry.txt"), pitch, "utf8");
-console.log(`${[...pitch].length} chars -> ${join(outDir, "entry.txt")}`);
+console.log(`${chars} chars -> ${join(outDir, "entry.txt")}`);
